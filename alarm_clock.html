@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>桌面闹钟</title>
+<style>
+  :root {
+    --bg: #1e1e2e;
+    --surface: #313244;
+    --text: #cdd6f4;
+    --subtext: #a6adc8;
+    --blue: #89b4fa;
+    --green: #a6e3a1;
+    --red: #f38ba8;
+    --peach: #fab387;
+    --overlay: #6c7086;
+    --border: #45475a;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    user-select: none;
+  }
+  .container {
+    background: var(--surface);
+    border-radius: 24px;
+    padding: 40px 50px;
+    text-align: center;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+    width: 400px;
+  }
+  h1 {
+    font-size: 22px;
+    margin-bottom: 20px;
+    color: var(--text);
+    letter-spacing: 2px;
+  }
+  .clock-display {
+    background: var(--bg);
+    border-radius: 18px;
+    padding: 25px 20px;
+    margin-bottom: 20px;
+  }
+  #clock {
+    font-family: "Consolas", "Cascadia Code", "Fira Code", monospace;
+    font-size: 56px;
+    font-weight: bold;
+    color: var(--blue);
+    letter-spacing: 4px;
+  }
+  #date-display {
+    font-size: 14px;
+    color: var(--subtext);
+    margin-top: 8px;
+  }
+  .divider {
+    height: 1px;
+    background: var(--border);
+    margin: 20px 0;
+  }
+  .alarm-section h3 {
+    font-size: 16px;
+    margin-bottom: 14px;
+    color: var(--subtext);
+    font-weight: normal;
+  }
+  .time-picker {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 20px;
+  }
+  .time-picker input {
+    width: 70px;
+    padding: 12px 8px;
+    font-size: 28px;
+    font-family: "Consolas", "Cascadia Code", monospace;
+    text-align: center;
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    background: var(--bg);
+    color: var(--text);
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .time-picker input:focus {
+    border-color: var(--blue);
+  }
+  .time-picker input:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  .time-picker span {
+    font-size: 28px;
+    color: var(--subtext);
+    font-weight: bold;
+  }
+  .btn-row {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+  button {
+    font-size: 15px;
+    font-weight: bold;
+    border: none;
+    border-radius: 12px;
+    padding: 12px 24px;
+    cursor: pointer;
+    transition: transform 0.1s, opacity 0.2s;
+    font-family: inherit;
+    letter-spacing: 1px;
+  }
+  button:active { transform: scale(0.96); }
+  button:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+  #btnSet {
+    background: var(--green);
+    color: #1e1e2e;
+  }
+  #btnStop {
+    background: var(--red);
+    color: #1e1e2e;
+  }
+  #status {
+    margin-top: 18px;
+    font-size: 14px;
+    min-height: 20px;
+  }
+  #status.active { color: var(--green); }
+  #status.ringing { color: var(--peach); font-weight: bold; font-size: 16px; }
+  #countdown {
+    margin-top: 8px;
+    font-size: 13px;
+    color: var(--overlay);
+    min-height: 18px;
+  }
+  .ring-indicator {
+    display: none;
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    pointer-events: none;
+    z-index: -1;
+  }
+  .ring-indicator.active {
+    display: block;
+    animation: pulse 1s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { box-shadow: inset 0 0 80px rgba(243,139,168,0.15); }
+    50% { box-shadow: inset 0 0 160px rgba(243,139,168,0.3); }
+  }
+</style>
+</head>
+<body>
+<div class="ring-indicator" id="ringOverlay"></div>
+<div class="container">
+  <h1>&#9200; 桌面闹钟</h1>
+  <div class="clock-display">
+    <div id="clock">00:00:00</div>
+    <div id="date-display"></div>
+  </div>
+  <div class="divider"></div>
+  <div class="alarm-section">
+    <h3>闹钟时间</h3>
+    <div class="time-picker">
+      <input type="number" id="hour" value="7" min="0" max="23" placeholder="时">
+      <span>:</span>
+      <input type="number" id="minute" value="0" min="0" max="59" placeholder="分">
+    </div>
+    <div class="btn-row">
+      <button id="btnSet">&#128276; 设置闹钟</button>
+      <button id="btnStop" disabled>&#128277; 关闭闹钟</button>
+    </div>
+  </div>
+  <div id="status"></div>
+  <div id="countdown"></div>
+</div>
+
+<script>
+const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+function playBeep(freq, duration, type = 'square') {
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+  osc.type = type;
+  osc.frequency.value = freq;
+  gain.gain.setValueAtTime(0.3, audioCtx.currentTime);
+  gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+  osc.connect(gain);
+  gain.connect(audioCtx.destination);
+  osc.start(audioCtx.currentTime);
+  osc.stop(audioCtx.currentTime + duration);
+}
+
+const $ = id => document.getElementById(id);
+const hourInput = $('hour');
+const minuteInput = $('minute');
+const btnSet = $('btnSet');
+const btnStop = $('btnStop');
+
+let alarmHour = null;
+let alarmMinute = null;
+let alarmActive = false;
+let alarmTriggered = false;
+let beepInterval = null;
+
+function pad(n) { return String(n).padStart(2, '0'); }
+
+function updateClock() {
+  const now = new Date();
+  $('clock').textContent =
+    pad(now.getHours()) + ':' + pad(now.getMinutes()) + ':' + pad(now.getSeconds());
+
+  const weekdays = ['星期日','星期一','星期二','星期三','星期四','星期五','星期六'];
+  $('date-display').textContent =
+    now.getFullYear() + '年' + (now.getMonth()+1) + '月' + now.getDate() + '日 ' + weekdays[now.getDay()];
+
+  if (alarmActive && !alarmTriggered) {
+    const nowTotalSeconds = now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds();
+    let alarmTotalSeconds = alarmHour * 3600 + alarmMinute * 60;
+    let remaining = alarmTotalSeconds - nowTotalSeconds;
+    if (remaining <= 0) remaining += 86400;
+    if (remaining <= 0) {
+      triggerAlarm();
+    } else {
+      const h = Math.floor(remaining / 3600);
+      const m = Math.floor((remaining % 3600) / 60);
+      const s = remaining % 60;
+      $('countdown').textContent =
+        '距离闹钟响铃: ' + h + '时' + m + '分' + pad(s) + '秒';
+    }
+  }
+}
+
+function triggerAlarm() {
+  alarmTriggered = true;
+  $('status').textContent = '⏰ 闹钟响了！';
+  $('status').className = 'ringing';
+  $('countdown').textContent = '';
+  $('ringOverlay').classList.add('active');
+  document.title = '⏰ 闹钟响了！';
+
+  let tick = 0;
+  beepInterval = setInterval(() => {
+    tick++;
+    playBeep(tick % 2 === 0 ? 1200 : 1000, 0.25);
+  }, 400);
+
+  function flashStatus() {
+    if (!alarmTriggered) return;
+    const el = $('status');
+    el.style.color = el.style.color === 'rgb(243, 139, 168)' ? '#fab387' : '#f38ba8';
+    setTimeout(flashStatus, 500);
+  }
+  flashStatus();
+}
+
+function setAlarm() {
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+
+  const h = parseInt(hourInput.value, 10);
+  const m = parseInt(minuteInput.value, 10);
+  if (isNaN(h) || isNaN(m) || h < 0 || h > 23 || m < 0 || m > 59) {
+    alert('请输入有效的时间（时: 0-23, 分: 0-59）');
+    return;
+  }
+  alarmHour = h;
+  alarmMinute = m;
+  alarmActive = true;
+  alarmTriggered = false;
+
+  btnSet.disabled = true;
+  btnStop.disabled = false;
+  hourInput.disabled = true;
+  minuteInput.disabled = true;
+
+  $('status').textContent = '✅ 闹钟已设置: ' + pad(h) + ':' + pad(m);
+  $('status').className = 'active';
+  document.title = '🔔 ' + pad(h) + ':' + pad(m) + ' - 桌面闹钟';
+}
+
+function stopAlarm() {
+  alarmActive = false;
+  alarmTriggered = false;
+  alarmHour = null;
+  alarmMinute = null;
+
+  if (beepInterval) {
+    clearInterval(beepInterval);
+    beepInterval = null;
+  }
+
+  btnSet.disabled = false;
+  btnStop.disabled = true;
+  hourInput.disabled = false;
+  minuteInput.disabled = false;
+
+  $('status').textContent = '';
+  $('status').className = '';
+  $('countdown').textContent = '';
+  $('ringOverlay').classList.remove('active');
+  $('status').style.color = '';
+  document.title = '桌面闹钟';
+}
+
+btnSet.addEventListener('click', setAlarm);
+btnStop.addEventListener('click', stopAlarm);
+
+hourInput.addEventListener('keydown', e => { if (e.key === 'Enter') minuteInput.focus(); });
+minuteInput.addEventListener('keydown', e => { if (e.key === 'Enter') setAlarm(); });
+
+setInterval(updateClock, 1000);
+updateClock();
+</script>
+</body>
+</html>

@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SMiniz 공략 가이드</title>
+<style>
+  :root {
+    --bg: #0f0f1a;
+    --surface: #1a1a2e;
+    --text: #e0e0e0;
+    --muted: #8888aa;
+    --accent: #ff6ec7;
+    --accent2: #7c5cfc;
+    --green: #a6e3a1;
+    --peach: #fab387;
+    --yellow: #f9e2af;
+    --border: #2a2a45;
+    --card: #12121f;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: "Malgun Gothic", "Noto Sans KR", "Microsoft YaHei", "PingFang SC", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  /* Hero */
+  .hero {
+    text-align: center;
+    padding: 48px 20px 32px;
+    background: linear-gradient(135deg, #1a1a2e 0%, #2d1f3d 50%, #1a1a2e 100%);
+    border-bottom: 1px solid var(--border);
+  }
+  .hero h1 {
+    font-size: 36px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    letter-spacing: 4px;
+    margin-bottom: 8px;
+  }
+  .hero p {
+    color: var(--muted);
+    font-size: 14px;
+    letter-spacing: 2px;
+  }
+
+  /* Nav */
+  nav {
+    display: flex;
+    justify-content: center;
+    gap: 4px;
+    padding: 16px 20px;
+    flex-wrap: wrap;
+    position: sticky;
+    top: 0;
+    background: rgba(15,15,26,0.92);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border);
+    z-index: 10;
+  }
+  nav button {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    padding: 8px 18px;
+    border-radius: 20px;
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-family: inherit;
+    letter-spacing: 1px;
+    white-space: nowrap;
+  }
+  nav button:hover { border-color: var(--accent2); color: var(--text); }
+  nav button.active {
+    background: var(--accent2);
+    border-color: var(--accent2);
+    color: #fff;
+  }
+
+  /* Content */
+  main {
+    max-width: 780px;
+    margin: 0 auto;
+    padding: 32px 20px 60px;
+  }
+  section { display: none; animation: fadeIn 0.3s ease; }
+  section.active { display: block; }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  h2 {
+    font-size: 22px;
+    margin-bottom: 20px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid var(--accent2);
+    display: inline-block;
+    letter-spacing: 2px;
+  }
+  h3 {
+    font-size: 17px;
+    color: var(--peach);
+    margin: 24px 0 10px;
+    letter-spacing: 1px;
+  }
+  p, li { font-size: 14px; line-height: 1.85; color: var(--text); }
+  ul { padding-left: 20px; margin: 8px 0 16px; }
+  li { margin-bottom: 6px; }
+  li::marker { color: var(--accent2); }
+
+  /* Cards */
+  .tip-card {
+    background: var(--surface);
+    border-left: 3px solid var(--accent);
+    border-radius: 0 12px 12px 0;
+    padding: 14px 18px;
+    margin: 14px 0;
+    font-size: 13px;
+    color: var(--peach);
+  }
+  .tip-card strong { color: var(--accent); }
+
+  .combo-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 12px 0 20px;
+    font-size: 13px;
+  }
+  .combo-table th, .combo-table td {
+    padding: 10px 14px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+  }
+  .combo-table th {
+    color: var(--accent);
+    font-size: 12px;
+    letter-spacing: 1px;
+  }
+  .combo-table td:first-child {
+    font-family: "Consolas", monospace;
+    font-size: 20px;
+    text-align: center;
+  }
+
+  .tag {
+    display: inline-block;
+    padding: 2px 10px;
+    border-radius: 12px;
+    font-size: 11px;
+    letter-spacing: 1px;
+    margin-right: 4px;
+  }
+  .tag-green { background: rgba(166,227,161,0.15); color: var(--green); }
+  .tag-yellow { background: rgba(249,226,175,0.15); color: var(--yellow); }
+  .tag-pink { background: rgba(255,110,199,0.15); color: var(--accent); }
+
+  /* Responsive */
+  @media (max-width: 600px) {
+    .hero h1 { font-size: 26px; }
+    nav { gap: 2px; padding: 10px; }
+    nav button { padding: 6px 12px; font-size: 12px; }
+    main { padding: 20px 14px 40px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <h1>SMiniz 공략 가이드</h1>
+  <p>K-POP × 3매치 퍼즐 — 입문부터 마스터까지</p>
+</div>
+
+<nav id="nav">
+  <button class="active" data-section="basics">기본 메커니즘</button>
+  <button data-section="levels">스테이지 공략</button>
+  <button data-section="boosters">아이템 도감</button>
+  <button data-section="collect">수집 시스템</button>
+  <button data-section="f2p">무과금 가이드</button>
+</nav>
+
+<main>
+  <!-- ====== 기본 메커니즘 ====== -->
+  <section id="basics" class="active">
+    <h2>기본 메커니즘</h2>
+    <p>SMiniz의 핵심은 <strong>인접한 퍼즐 조각을 교환하여 같은 색상 3개 이상을 연결</strong>하여 제거하고 점수를 얻는 것입니다. 일반적인 3매치 퍼즐과 다른 점은 독특한 <strong>특수 퍼즐 조각</strong>과 <strong>콤보 시스템</strong>입니다.</p>
+
+    <h3>특수 퍼즐 조각</h3>
+    <table class="combo-table">
+      <tr><th>조각</th><th>발동 조건</th><th>효과</th></tr>
+      <tr><td>💣</td><td>4개 일렬 제거</td><td>주변 3×3 영역 폭발</td></tr>
+      <tr><td>🎯</td><td>L자 또는 T자 5개 제거</td><td>가로 1줄 + 세로 1줄 제거 (십자)</td></tr>
+      <tr><td>🌈</td><td>5개 일렬 제거</td><td>필드의 해당 색상 모든 조각 제거</td></tr>
+      <tr><td>⭐</td><td>SMiniz 전용 조각</td><td>특정 스테이지 필수; 수집 시 전체 화면 효과 발동</td></tr>
+    </table>
+
+    <div class="tip-card"><strong>핵심 팁:</strong> 두 개의 특수 조각이 인접해 있을 때 <strong>교환 조합</strong>하면 더 강력한 연쇄 효과가 발동됩니다. 💣+🎯 = 3행 3열 동시 제거, 🌈+💣 = 해당 색상 전체가 폭탄으로 변환 후 폭발.</div>
+
+    <h3>조작 팁</h3>
+    <ul>
+      <li><strong>하단부터 제거하세요</strong> — 위쪽 조각이 떨어지면서 자연스럽게 새로운 연쇄가 형성될 수 있습니다</li>
+      <li><strong>목표를 먼저 확인하고 보드를 보세요</strong> — 각 스테이지 시작 시 목표를 확인하고 제거 순서를 계획하세요</li>
+      <li><strong>특수 조각을 보존하세요</strong> — 바로 사용하지 말고 중요한 순간이나 조합을 위해 남겨두세요</li>
+      <li><strong>이동 횟수는 가장 소중한 자원입니다</strong> — 모든 움직임이 가치를 만들어야 합니다</li>
+    </ul>
+  </section>
+
+  <!-- ====== 스테이지 공략 ====== -->
+  <section id="levels">
+    <h2>스테이지 공략</h2>
+
+    <h3>주요 스테이지 목표</h3>
+    <table class="combo-table">
+      <tr><th>목표 유형</th><th>전략</th></tr>
+      <tr><td>🎯 지정 색상 제거</td><td>해당 색상의 🌈 무지개 조각을 우선 제작; 하단 제거로 해당 색상 등장 확률 증가</td></tr>
+      <tr><td>📊 목표 점수 달성</td><td>특수 조각 조합을 많이 만들어 연쇄 보너스 점수 획득</td></tr>
+      <tr><td>🧱 장애물 제거</td><td>장애물 주변 조각을 먼저 제거하여 틈새 확보; 💣 폭탄이 가장 효과적</td></tr>
+      <tr><td>⭐ 전용 조각 수집</td><td>전용 조각을 하단으로 유도한 후 세로 줄 제거로 보드 밖으로 운반</td></tr>
+      <tr><td>⏱ 시간 제한 스테이지</td><td>망설이지 말고 제거 가능한 조각을 즉시 조작; 특수 조각은 모아두지 말고 바로 폭발</td></tr>
+    </table>
+
+    <h3>장애물 대처법</h3>
+    <ul>
+      <li><strong>얼음:</strong> 인접 제거 1-3회로 파괴 가능; 폭탄 범위 피해가 가장 효과적</li>
+      <li><strong>사슬:</strong> 같은 행/열의 제거로만 해제 가능; 🎯 십자 조각이 천적</li>
+      <li><strong>초콜릿:</strong> 매 턴 확산; 우선 제거하여 확산 기회를 주지 마세요</li>
+      <li><strong>포털:</strong> 조각이 한쪽에서 다른 쪽으로 이동; 전송 경로를 활용해 긴 라인 계획</li>
+    </ul>
+
+    <div class="tip-card"><strong>막혔을 때:</strong> 무리하게 도전하지 마세요. 일일 퀘스트로 아이템을 모으고 업그레이드 후 다시 도전하세요. 일부 스테이지는 "스펙 체크"로 설계되어 있어 아이템 없이는 클리어가 매우 어렵습니다.</div>
+  </section>
+
+  <!-- ====== 아이템 도감 ====== -->
+  <section id="boosters">
+    <h2>아이템 도감</h2>
+
+    <h3>인게임 아이템</h3>
+    <table class="combo-table">
+      <tr><th>아이템</th><th>효과</th><th>사용 팁</th></tr>
+      <tr><td>🔨 망치</td><td>아무 조각/장애물 1개 파괴</td><td><span class="tag tag-green">자주 사용</span> 막고 있는 장애물 제거 또는 마지막 목표 조각 수집</td></tr>
+      <tr><td>🔄 셔플</td><td>모든 조각 재배치</td><td><span class="tag tag-yellow">아껴서 사용</span> 더 이상 움직일 수 없을 때의 구명줄</td></tr>
+      <tr><td>⏳ +5 이동</td><td>추가 5회 이동</td><td><span class="tag tag-green">높은 가치</span> 클리어 직전에 사용, 시작부터 쓰지 마세요</td></tr>
+      <tr><td>💥 시작 폭탄</td><td>시작 시 폭탄 1개 보유</td><td><span class="tag tag-pink">점수 스테이지</span> 고난도 스테이지에서 초반 우위 확보</td></tr>
+    </table>
+
+    <h3>아이템 획득처</h3>
+    <ul>
+      <li>일일 출석 &amp; 일일 퀘스트 보상</li>
+      <li>이벤트 상점 교환 (망치와 +5 이동 우선)</li>
+      <li>스테이지 첫 클리어 보상</li>
+      <li>친구 선물 / 길드 보상</li>
+    </ul>
+
+    <div class="tip-card"><strong>아이템 절약 원칙:</strong> 맨몸으로 2-3회 시도하여 스테이지 리듬을 파악하세요. 전략 문제인지 스펙 부족인지 판단한 후, 아슬아슬하게 부족할 때만 아이템을 사용하세요.</div>
+  </section>
+
+  <!-- ====== 수집 시스템 ====== -->
+  <section id="collect">
+    <h2>수집 시스템</h2>
+
+    <h3>포토카드</h3>
+    <ul>
+      <li>총 <strong>720장</strong>의 포토카드, 실제 사진 카드와 일러스트 카드로 구성</li>
+      <li><strong>가챠</strong> 및 이벤트 보상으로 획득</li>
+      <li>실제 앨범 콘셉트를 반영한 카드 디자인, 그룹별 독립 카드 풀</li>
+      <li>중복 카드는 분해하여 다른 카드 업그레이드 재료로 사용</li>
+    </ul>
+
+    <h3>My Room 꾸미기</h3>
+    <ul>
+      <li>수집한 포토카드와 장식품으로 <strong>자유롭게 배치</strong>하는 개인 공간</li>
+      <li>장식품 출처: 이벤트 보상, 업적 시스템, 상점 구매</li>
+      <li>일부 한정 장식은 특정 이벤트 기간에만 획득 가능</li>
+    </ul>
+
+    <h3>Photo Deco</h3>
+    <ul>
+      <li>카드에 <strong>스티커와 필터를 추가</strong>하여 나만의 카드 제작</li>
+      <li>완성된 작품은 게임 커뮤니티에 공유 가능</li>
+      <li>커뮤니티 이벤트 참여로 한정 보상 획득</li>
+    </ul>
+
+    <h3>코스튬</h3>
+    <ul>
+      <li>실제 그룹 무대 의상을 기반으로 한 <strong>캐릭터 외형</strong></li>
+      <li>이벤트 패스 및 한정 가챠로 획득</li>
+    </ul>
+
+    <div class="tip-card"><strong>수집 팁:</strong> <strong>최애 멤버(Bias)</strong>를 정한 후 해당 멤버의 카드 풀에 집중하세요. 자원은 한정되어 있으니 분산 수집은 완성이 어렵습니다. 한정 이벤트 카드가 최우선 — 놓치면 복각까지 기다려야 할 수 있습니다.</div>
+  </section>
+
+  <!-- ====== 무과금 가이드 ====== -->
+  <section id="f2p">
+    <h2>무과금 가이드</h2>
+
+    <h3>자원 효율 피라미드</h3>
+    <ol>
+      <li><strong>일일 퀘스트</strong> — 필수, 10분 투자로 가장 안정적인 보상</li>
+      <li><strong>이벤트 패스 무료 트랙</strong> — 얻을 수 있는 만큼만, 유료 트랙에 집착하지 마세요</li>
+      <li><strong>일일 출석</strong> — 빠지지 마세요, 월말 보상이 가장 좋습니다</li>
+      <li><strong>기간 한정 이벤트</strong> — 아이템 우선, 그 다음 가챠 티켓, 마지막으로 장식</li>
+      <li><strong>메인 스테이지</strong> — 서두르지 말고, 아이템 버프가 있을 때 집중적으로 클리어</li>
+    </ol>
+
+    <h3>가챠 전략</h3>
+    <table class="combo-table">
+      <tr><th>전략</th><th>설명</th></tr>
+      <tr><td>🎫 천장 모으기</td><td>천장에 필요한 가챠 티켓을 모은 후에 뽑기하세요. "반만 뽑고 못 먹는" 상황을 피하세요</td></tr>
+      <tr><td>🎯 최애만 뽑기</td><td>티어표가 크게 바뀌지 않는 한 최애 멤버 카드 풀에만 투자하세요</td></tr>
+      <tr><td>📅 한정 기다리기</td><td>상시 카드는 언젠가 나옵니다; 한정 카드는 놓치면 끝입니다</td></tr>
+      <tr><td>🚫 성능 집착 금지</td><td>3매치 퍼즐의 핵심은 조작입니다. 카드 스탯의 영향은 제한적이니 "필수 카드"에 집착하지 마세요</td></tr>
+    </table>
+
+    <h3>일일 체크리스트</h3>
+    <ul>
+      <li>✅ 출석</li>
+      <li>✅ 일일 퀘스트 5개 완료</li>
+      <li>✅ 친구에게 행동력 선물/수령</li>
+      <li>✅ 무료 행동력 모두 사용</li>
+      <li>✅ 이벤트 페이지 새 보상 확인</li>
+      <li>✅ 이벤트 토큰이 있다면 이벤트 상점 고우선 아이템 교환</li>
+    </ul>
+
+    <div class="tip-card"><strong>마음가짐이 가장 중요합니다:</strong> SMiniz는 본질적으로 <strong>팬덤 게임</strong>입니다. 무과금으로도 대부분의 콘텐츠를 즐길 수 있으니, 여유로운 마음으로 수집과 꾸미기를 즐기는 것이 도감 완성에 집착하는 것보다 더 행복합니다.</div>
+  </section>
+</main>
+
+<script>
+const nav = document.getElementById('nav');
+const sections = document.querySelectorAll('section');
+
+nav.addEventListener('click', e => {
+  if (e.target.tagName !== 'BUTTON') return;
+  const targetId = e.target.dataset.section;
+
+  nav.querySelectorAll('button').forEach(b => b.classList.remove('active'));
+  e.target.classList.add('active');
+
+  sections.forEach(s => s.classList.remove('active'));
+  document.getElementById(targetId).classList.add('active');
+});
+</script>
+</body>
+</html>

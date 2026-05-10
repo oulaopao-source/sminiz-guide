@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>登录</title>
+<style>
+  :root {
+    --bg: #0f0f1a;
+    --card: #1a1a2e;
+    --text: #e0e0e0;
+    --muted: #8888aa;
+    --accent: #7c5cfc;
+    --accent-hover: #9178ff;
+    --input-bg: #12121f;
+    --input-border: #2a2a45;
+    --red: #ff5e5e;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+    background: var(--bg);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+  }
+
+  /* ====== Login Card ====== */
+  .login-card {
+    background: var(--card);
+    border-radius: 20px;
+    padding: 48px 40px;
+    width: 380px;
+    box-shadow: 0 8px 40px rgba(0,0,0,0.5);
+  }
+  .login-card h1 {
+    text-align: center;
+    font-size: 24px;
+    color: #fff;
+    margin-bottom: 8px;
+    letter-spacing: 2px;
+  }
+  .login-card .subtitle {
+    text-align: center;
+    font-size: 13px;
+    color: var(--muted);
+    margin-bottom: 36px;
+  }
+  .field {
+    margin-bottom: 22px;
+  }
+  .field label {
+    display: block;
+    font-size: 13px;
+    color: var(--muted);
+    margin-bottom: 8px;
+    letter-spacing: 1px;
+  }
+  .field input {
+    width: 100%;
+    padding: 14px 16px;
+    font-size: 15px;
+    border: 1px solid var(--input-border);
+    border-radius: 10px;
+    background: var(--input-bg);
+    color: #fff;
+    outline: none;
+    transition: border-color 0.2s;
+    font-family: inherit;
+  }
+  .field input:focus {
+    border-color: var(--accent);
+  }
+  .field input::placeholder {
+    color: #4a4a6a;
+  }
+  .error-msg {
+    font-size: 12px;
+    color: var(--red);
+    min-height: 18px;
+    margin-top: 4px;
+    display: none;
+  }
+  .error-msg.show { display: block; }
+  button {
+    width: 100%;
+    padding: 14px;
+    font-size: 16px;
+    font-weight: bold;
+    border: none;
+    border-radius: 10px;
+    background: var(--accent);
+    color: #fff;
+    cursor: pointer;
+    letter-spacing: 2px;
+    transition: background 0.2s, transform 0.1s;
+    font-family: inherit;
+    margin-top: 10px;
+  }
+  button:hover { background: var(--accent-hover); }
+  button:active { transform: scale(0.97); }
+
+  .hint {
+    text-align: center;
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 24px;
+    opacity: 0.6;
+  }
+
+  /* ====== Welcome Page ====== */
+  .welcome-page {
+    display: none;
+    text-align: center;
+    animation: fadeIn 0.4s ease;
+  }
+  .welcome-page.active { display: block; }
+  .welcome-page .avatar {
+    width: 100px;
+    height: 100px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent), #e04ef5);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 48px;
+    margin: 0 auto 30px;
+    box-shadow: 0 8px 30px rgba(124, 92, 252, 0.4);
+  }
+  .welcome-page h2 {
+    font-size: 36px;
+    color: #fff;
+    letter-spacing: 4px;
+    margin-bottom: 12px;
+  }
+  .welcome-page .role-tag {
+    display: inline-block;
+    padding: 4px 16px;
+    border-radius: 20px;
+    font-size: 13px;
+    color: var(--accent);
+    background: rgba(124, 92, 252, 0.15);
+    letter-spacing: 2px;
+    margin-bottom: 36px;
+  }
+  .welcome-page .btn-logout {
+    width: auto;
+    padding: 10px 36px;
+    font-size: 14px;
+    background: transparent;
+    border: 1px solid var(--input-border);
+    color: var(--muted);
+    letter-spacing: 2px;
+  }
+  .welcome-page .btn-logout:hover {
+    border-color: var(--red);
+    color: var(--red);
+    background: transparent;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+</style>
+</head>
+<body>
+
+<!-- Login Card -->
+<div class="login-card" id="loginCard">
+  <h1>登录</h1>
+  <p class="subtitle">请输入账号密码</p>
+  <div class="field">
+    <label>用户名</label>
+    <input type="text" id="username" placeholder="请输入用户名" autocomplete="off">
+    <div class="error-msg" id="userError">请输入用户名</div>
+  </div>
+  <div class="field">
+    <label>密码</label>
+    <input type="password" id="password" placeholder="请输入密码">
+    <div class="error-msg" id="passError">请输入密码</div>
+  </div>
+  <button onclick="handleLogin()">登 录</button>
+  <p class="hint">提示：用户名 admin / 密码 123456</p>
+</div>
+
+<!-- Welcome Page -->
+<div class="welcome-page" id="welcomePage">
+  <div class="avatar">😎</div>
+  <h2>魏总今天好帅</h2>
+  <p class="role-tag">VIP 用户</p>
+  <button class="btn-logout" onclick="handleLogout()">退出登录</button>
+</div>
+
+<script>
+const VALID_USER = 'admin';
+const VALID_PASS = '123456';
+
+const loginCard = document.getElementById('loginCard');
+const welcomePage = document.getElementById('welcomePage');
+const usernameInput = document.getElementById('username');
+const passwordInput = document.getElementById('password');
+const userError = document.getElementById('userError');
+const passError = document.getElementById('passError');
+const DEFAULT_USER_ERROR = userError.textContent;
+
+function validateField(value, errorEl) {
+  if (!value) {
+    errorEl.classList.add('show');
+    return false;
+  }
+  errorEl.classList.remove('show');
+  return true;
+}
+
+function handleLogin() {
+  const username = usernameInput.value.trim();
+  const password = passwordInput.value;
+
+  const userValid = validateField(username, userError);
+  const passValid = validateField(password, passError);
+  if (!userValid || !passValid) return;
+
+  if (username !== VALID_USER || password !== VALID_PASS) {
+    userError.textContent = '用户名或密码错误';
+    userError.classList.add('show');
+    return;
+  }
+
+  loginCard.style.display = 'none';
+  welcomePage.classList.add('active');
+}
+
+function handleLogout() {
+  loginCard.style.display = '';
+  welcomePage.classList.remove('active');
+  usernameInput.value = '';
+  passwordInput.value = '';
+  userError.classList.remove('show');
+  userError.textContent = DEFAULT_USER_ERROR;
+}
+
+passwordInput.addEventListener('keydown', function(e) {
+  if (e.key === 'Enter') handleLogin();
+});
+</script>
+</body>
+</html>
